@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Archery Target Game</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#111;
+color:white;
+text-align:center;
+}
+
+h1{
+margin:10px;
+}
+
+#score{
+font-size:20px;
+margin-bottom:10px;
+}
+
+#game{
+width:600px;
+height:400px;
+background:#222;
+margin:auto;
+position:relative;
+overflow:hidden;
+border:3px solid white;
+}
+
+/* bow */
+
+#bow{
+width:50px;
+height:20px;
+background:#00cec9;
+position:absolute;
+bottom:20px;
+left:275px;
+border-radius:5px;
+}
+
+/* arrow */
+
+.arrow{
+width:6px;
+height:20px;
+background:white;
+position:absolute;
+bottom:40px;
+}
+
+/* target */
+
+#target{
+width:60px;
+height:60px;
+border-radius:50%;
+background:red;
+position:absolute;
+top:60px;
+left:100px;
+border:6px solid white;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🏹 Archery Target Game</h1>
+<div id="score">Score: 0</div>
+
+<div id="game">
+
+<div id="bow"></div>
+<div id="target"></div>
+
+</div>
+
+<script>
+
+const bow = document.getElementById("bow")
+const target = document.getElementById("target")
+const game = document.getElementById("game")
+
+let bowX = 275
+let score = 0
+
+// move bow
+
+document.addEventListener("keydown",function(e){
+
+if(e.code === "ArrowLeft"){
+bowX -= 20
+}
+
+if(e.code === "ArrowRight"){
+bowX += 20
+}
+
+if(bowX < 0) bowX = 0
+if(bowX > 550) bowX = 550
+
+bow.style.left = bowX + "px"
+
+// shoot arrow
+
+if(e.code === "Space"){
+shootArrow()
+}
+
+})
+
+// arrow shoot
+
+function shootArrow(){
+
+const arrow = document.createElement("div")
+arrow.classList.add("arrow")
+
+arrow.style.left = bowX + 22 + "px"
+
+game.appendChild(arrow)
+
+let arrowY = 40
+
+let moveArrow = setInterval(function(){
+
+arrowY += 8
+arrow.style.bottom = arrowY + "px"
+
+const arrowRect = arrow.getBoundingClientRect()
+const targetRect = target.getBoundingClientRect()
+
+// collision
+
+if(
+arrowRect.left < targetRect.right &&
+arrowRect.right > targetRect.left &&
+arrowRect.top < targetRect.bottom &&
+arrowRect.bottom > targetRect.top
+){
+
+score++
+document.getElementById("score").innerText = "Score: " + score
+
+arrow.remove()
+clearInterval(moveArrow)
+
+}
+
+if(arrowY > 420){
+arrow.remove()
+clearInterval(moveArrow)
+}
+
+},30)
+
+}
+
+// moving target
+
+let targetX = 100
+let direction = 2
+
+function moveTarget(){
+
+targetX += direction
+
+if(targetX > 540 || targetX < 0){
+direction *= -1
+}
+
+target.style.left = targetX + "px"
+
+requestAnimationFrame(moveTarget)
+
+}
+
+moveTarget()
+
+</script>
+
+</body>
+</html>
